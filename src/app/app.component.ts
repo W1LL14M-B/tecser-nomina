@@ -1,12 +1,125 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Empleado, EmpleadoService } from './empleado.services';
+import { FormsModule } from '@angular/forms';
+import { AuthService } from './auth.service';
+
+const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  standalone: true,
+  imports: [FormsModule],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  styleUrl: './app.component.css',
 })
-export class AppComponent {
-  title = 'nomina';
+export class AppComponent implements OnInit {
+  empleados: Empleado[] = [];
+  nuevo: Empleado = { nombre: '', cargo: '', salario: 0 };
+
+  credenciales = { nombre: '', correo: '' };
+  modoRegistro = false;
+  error = '';
+  mensaje = '';
+  logueado = false;
+
+  constructor(
+    private service: EmpleadoService,
+    private auth: AuthService,
+  ) {}
+
+  ngOnInit() {
+    this.logueado = this.auth.estaLogueado();
+    if (this.logueado) this.cargar();
+  }
+
+  cambiarModo() {
+    this.modoRegistro = !this.modoRegistro;
+    this.error = '';
+    this.mensaje = '';
+  }
+
+   // Devuelve un mensaje de error o '' si todo está bien
+  private validar(): string {
+    if (!this.credenciales.nombre.trim()) return 'No ha ingresado nombre';
+    const correo = this.credenciales.correo.trim();
+    if (!correo) return 'No ha ingresado correo';
+    if (!REGEX_CORREO.test(correo)) return 'El correo no tiene un formato válido';
+    return '';
+  }
+
+  registrar() {
+    this.error = '';
+    this.mensaje = '';
+
+    const problema = this.validar();
+    if (problema) { this.error = problema; return; }
+
+    this.auth.registro({
+      nombre: this.credenciales.nombre.trim(),
+      correo: this.credenciales.correo.trim()
+    }).subscribe({
+      next: () => {
+        this.modoRegistro = false;
+        this.mensaje = 'Registro exitoso, ya puedes iniciar sesión';
+      },
+      error: (err) => {
+        this.error = err.status === 409
+          ? 'Ese correo ya está registrado'
+          : 'No se pudo registrar';
+      }
+    });
+  }
+
+   login() {
+    this.error = '';
+    this.mensaje = '';
+    this.logueado = false;
+
+    const problema = this.validar();
+    if (problema) { this.error = problema; return; }
+
+    this.auth.login({
+      nombre: this.credenciales.nombre.trim(),
+      correo: this.credenciales.correo.trim()
+    }).subscribe({
+      next: (usuario) => {
+        if (usuario && usuario.id) {
+          this.logueado = true;
+          this.cargar();
+        } else {
+          this.error = 'Credenciales inválidas';
+        }
+      },
+      error: () => {
+        this.logueado = false;
+        this.error = 'Credenciales inválidas';
+      }
+    });
+  }
+
+  logout() {
+    this.auth.logout();
+    this.logueado = false;
+    this.modoRegistro = false;
+    this.error = '';
+    this.mensaje = '';
+    this.empleados = [];
+    this.credenciales = { nombre: '', correo: '' };
+  }
+
+  cargar() {
+    this.service.listar().subscribe((data) => (this.empleados = data));
+  }
+
+  guardar() {
+    this.service.guardar(this.nuevo).subscribe(() => {
+      this.nuevo = { nombre: '', cargo: '', salario: 0 };
+      this.cargar();
+    });
+  }
+
+  eliminar(id: number) {
+    this.service.eliminar(id).subscribe(() => this.cargar());
+  }
 }

@@ -1,0 +1,102 @@
+.contenedor {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 0 20px;
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  margin-bottom: 30px;
+}
+
+.formulario {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.formulario input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+}
+
+th {
+  text-align: left;
+  padding: 10px 12px;
+  background: #f0f0f0;
+}
+
+td {
+  padding: 10px 12px;
+  background: #fafafa;
+  border-top: 1px solid #e0e0e0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+}
+
+.btn-guardar { background: #2e7d32; }
+.btn-eliminar { background: #c62828; padding: 6px 12px; }
+
+button:hover { opacity: 0.85; }
+
+
+.login {
+  max-width: 350px;
+  margin: 80px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.login input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.error {
+  color: #c62828;
+  margin: 0;
+}
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.exito {
+  color: #2e7d32;
+  margin: 0;
+}
+
+.enlace {
+  color: #1565c0;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: underline;
+}
+
+
+.error {
+  color: #c62828;
+  background: #fdecea;
+  padding: 8px 12px;
+  border-radius: 4px;
+  margin: 0;
+}

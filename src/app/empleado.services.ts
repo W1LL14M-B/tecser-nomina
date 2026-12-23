@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { AuthService } from './auth.service';
 
 export interface Empleado {
   id?: number;
@@ -13,7 +14,14 @@ export interface Empleado {
 export class EmpleadoService {
   private url = 'http://localhost:8080/api/empleados';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private auth: AuthService   ) {}
+
+    private headers(): HttpHeaders {
+    const u = this.auth.usuarioActual();
+    return new HttpHeaders({
+      'X-Usuario-Id': String(u?.id ?? '')
+    });
+  }
 
   listar(): Observable<Empleado[]> {
     return this.http.get<Empleado[]>(this.url);

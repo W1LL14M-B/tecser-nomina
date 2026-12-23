@@ -1,66 +1,185 @@
+@if (!logueado) {
+  <!-- ============ LOGIN / REGISTRO ============ -->
+  <div class="auth-page">
+    <section class="auth-hero">
+      <div class="logo">💼 Nómina<span>Pro</span></div>
+      <h2>Gestiona tu equipo<br />de forma simple.</h2>
+      <p>Controla empleados, cargos y salarios desde un solo lugar.</p>
+      <div class="burbuja b1"></div>
+      <div class="burbuja b2"></div>
+    </section>
 
+    <section class="auth-panel">
+      <div class="auth-card">
+        <h1>{{ modoRegistro ? "Crea tu cuenta" : "Bienvenido de nuevo" }}</h1>
+        <p class="sub">
+          {{
+            modoRegistro
+              ? "Regístrate con tu nombre y correo"
+              : "Ingresa con tu nombre y correo"
+          }}
+        </p>
 
+        <label>Nombre</label>
+        <input
+          [(ngModel)]="credenciales.nombre"
+          placeholder="Tu nombre"
+          (keyup.enter)="modoRegistro ? registrar() : login()"
+        />
 
-<div class="contenedor">
- 
+        <label>Correo</label>
+        <input
+          [(ngModel)]="credenciales.correo"
+          type="email"
+          placeholder="tucorreo@ejemplo.com"
+          (keyup.enter)="modoRegistro ? registrar() : login()"
+        />
 
-    @if (!logueado) {
-    <div class="login">
-      <h1>{{ modoRegistro ? 'Registro' : 'Iniciar sesión' }}</h1>
+        @if (error) {
+          <p class="error">⚠️ {{ error }}</p>
+        }
+        @if (mensaje) {
+          <p class="exito">✅ {{ mensaje }}</p>
+        }
 
-      <input [(ngModel)]="credenciales.nombre" placeholder="Nombre">
-      <input [(ngModel)]="credenciales.correo" type="email" placeholder="Correo">
+        @if (modoRegistro) {
+          <button class="btn btn-primario" (click)="registrar()">
+            Registrarme
+          </button>
+        } @else {
+          <button class="btn btn-primario" (click)="login()">Ingresar</button>
+        }
 
-      @if (modoRegistro) {
-        <button class="btn-guardar" (click)="registrar()">Registrarme</button>
-      } @else {
-        <button class="btn-guardar" (click)="login()">Ingresar</button>
-      }
-
-      @if (error) { <p class="error">{{ error }}</p> }
-      @if (mensaje) { <p class="exito">{{ mensaje }}</p> }
-
-      <a class="enlace" (click)="cambiarModo()">
-        {{ modoRegistro ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate' }}
-      </a>
-    </div>
-  } @else {
-     <div class="encabezado">
-      <h1>Nómina de empleados</h1>
-      <button class="btn-eliminar" (click)="logout()">Cerrar sesión</button>
-    </div>
-  
-
-  <div class="formulario">
-    <input [(ngModel)]="nuevo.nombre" placeholder="Nombre">
-    <input [(ngModel)]="nuevo.cargo" placeholder="Cargo">
-    <input [(ngModel)]="nuevo.salario" type="number" placeholder="Salario">
-    <button class="btn-guardar" (click)="guardar()">Guardar</button>
+        <a class="enlace" (click)="cambiarModo()">
+          {{
+            modoRegistro
+              ? "¿Ya tienes cuenta? Inicia sesión"
+              : "¿No tienes cuenta? Regístrate"
+          }}
+        </a>
+      </div>
+    </section>
   </div>
+} @else {
+  <!-- ============ NÓMINA ============ -->
+  <div class="app">
+    <header class="topbar">
+      <div class="logo oscuro">💼 Nómina<span>Pro</span></div>
+      <div class="usuario">
+        <div class="avatar">{{ nombreUsuario.charAt(0).toUpperCase() }}</div>
+        <span>{{ nombreUsuario }}</span>
+        <button class="btn btn-suave" (click)="logout()">Cerrar sesión</button>
+      </div>
+    </header>
 
+    <main class="contenido">
+      <h1 class="titulo">Panel de nómina</h1>
 
-  
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Nombre</th>
-        <th>Cargo</th>
-        <th>Salario</th>
-        <th>Acción</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (e of empleados; track e.id) {
-        <tr>
-          <td>{{ e.id }}</td>
-          <td>{{ e.nombre }}</td>
-          <td>{{ e.cargo }}</td>
-          <td>{{ e.salario }}</td>
-          <td><button class="btn-eliminar" (click)="eliminar(e.id!)">Eliminar</button></td>
-        </tr>
+      <div class="resumen">
+        <div class="stat">
+          <span class="stat-icono azul">👥</span>
+          <div>
+            <small>Empleados</small>
+            <strong>{{ empleados.length }}</strong>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat-icono verde">💰</span>
+          <div>
+            <small>Nómina total</small>
+            <strong>{{
+              totalNomina | currency: "USD" : "symbol" : "1.0-0"
+            }}</strong>
+          </div>
+        </div>
+        <div class="stat">
+          <span class="stat-icono morado">📊</span>
+          <div>
+            <small>Salario promedio</small>
+            <strong>{{
+              promedio | currency: "USD" : "symbol" : "1.0-0"
+            }}</strong>
+          </div>
+        </div>
+      </div>
+
+      @if (esAdmin) {
+        <div class="tarjeta">
+          <h3>Nuevo empleado</h3>
+          <div class="formulario">
+            <input [(ngModel)]="nuevo.nombre" placeholder="Nombre completo" />
+            <input [(ngModel)]="nuevo.cargo" placeholder="Cargo" />
+            <input
+              [(ngModel)]="nuevo.salario"
+              type="number"
+              placeholder="Salario"
+            />
+            <button class="btn btn-primario" (click)="guardar()">
+              + Agregar
+            </button>
+          </div>
+        </div>
       }
-    </tbody>
-  </table>
+
+      <div class="tarjeta">
+        <h3>Listado de empleados</h3>
+
+        @if (empleados.length === 0) {
+          <div class="vacio">
+            <span>📭</span>
+            <p>Aún no hay empleados registrados</p>
+          </div>
+        } @else {
+          <div class="tabla-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Empleado</th>
+                  <th>Cargo</th>
+                  <th>Salario</th>
+                  @if (esAdmin) {
+                    <th></th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (e of empleados; track e.id) {
+                  <tr>
+                    <td>
+                      <div class="celda-nombre">
+                        <div class="avatar">
+                          {{ e.nombre.charAt(0).toUpperCase() }}
+                        </div>
+                        <div>
+                          <strong>{{ e.nombre }}</strong>
+                          <small>ID #{{ e.id }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="chip">{{ e.cargo }}</span>
+                    </td>
+                    <td class="salario">
+                      {{ e.salario | currency: "USD" : "symbol" : "1.0-0" }}
+                    </td>
+
+                    @if (esAdmin) {
+                      <td class="acciones">
+                        <button
+                          class="btn btn-peligro"
+                          (click)="eliminar(e.id!)"
+                        >
+                          Eliminar
+                        </button>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </main>
+  </div>
 }
-</div>

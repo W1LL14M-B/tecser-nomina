@@ -63,8 +63,8 @@ export class AppComponent implements OnInit {
   }
 
   get esAdmin(): boolean {
-    return this.auth.usuarioActual()?.nombre?.toLowerCase() === 'will';
-  }
+  return this.auth.esAdmin();
+}
 
   registrar() {
     this.error = '';

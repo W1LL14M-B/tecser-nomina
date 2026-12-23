@@ -14,14 +14,16 @@ export interface Empleado {
 export class EmpleadoService {
   private url = 'http://localhost:8080/api/empleados';
 
-  constructor(private http: HttpClient, private auth: AuthService   ) {}
+  constructor(private http: HttpClient,
+  )
+      {}
 
-    private headers(): HttpHeaders {
+/*     private headers(): HttpHeaders {
     const u = this.auth.usuarioActual();
     return new HttpHeaders({
       'X-Usuario-Id': String(u?.id ?? '')
     });
-  }
+  } */
 
   listar(): Observable<Empleado[]> {
     return this.http.get<Empleado[]>(this.url);

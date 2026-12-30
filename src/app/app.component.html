@@ -114,10 +114,18 @@
               type="number"
               placeholder="Salario"
             />
+            <input
+              [(ngModel)]="nuevo.fechaIngreso"
+              type="date"
+              title="Fecha de ingreso"
+            />
             <button class="btn btn-primario" (click)="guardar()">
               + Agregar
             </button>
           </div>
+          @if (errorEmp) {
+            <p class="error">⚠️ {{ errorEmp }}</p>
+          }
         </div>
       }
 
@@ -136,6 +144,7 @@
                 <tr>
                   <th>Empleado</th>
                   <th>Cargo</th>
+                  <th>Ingreso</th>
                   <th>Salario</th>
                   @if (esAdmin) {
                     <th></th>
@@ -159,6 +168,13 @@
                     <td>
                       <span class="chip">{{ e.cargo }}</span>
                     </td>
+                    <td>
+                      {{
+                        e.fechaIngreso
+                          ? (e.fechaIngreso | date: "dd/MM/yyyy")
+                          : "—"
+                      }}
+                    </td>
                     <td class="salario">
                       {{ e.salario | currency: "USD" : "symbol" : "1.0-0" }}
                     </td>
@@ -166,11 +182,19 @@
                     @if (esAdmin) {
                       <td class="acciones">
                         <button
-                          class="btn btn-peligro"
-                          (click)="eliminar(e.id!)"
+                          class="btn btn-suave"
+                          (click)="verLiquidacion(e)"
                         >
-                          Eliminar
+                          Liquidar
                         </button>
+                        @if (esAdmin) {
+                          <button
+                            class="btn btn-peligro"
+                            (click)="eliminar(e.id!)"
+                          >
+                            Eliminar
+                          </button>
+                        }
                       </td>
                     }
                   </tr>
@@ -180,6 +204,144 @@
           </div>
         }
       </div>
+      @if (seleccionado) {
+        <div class="fondo-modal" (click)="cerrarLiquidacion()">
+          <div class="modal" (click)="$event.stopPropagation()">
+            <div class="modal-cabecera">
+              <div>
+                <h3>Liquidación de {{ seleccionado.nombre }}</h3>
+                <small>{{ seleccionado.cargo }}</small>
+              </div>
+              <button class="btn btn-suave" (click)="cerrarLiquidacion()">
+                ✕
+              </button>
+            </div>
+
+            @if (errorLiq) {
+              <p class="error">⚠️ {{ errorLiq }}</p>
+            }
+
+            @if (liq) {
+              <p class="corte">
+                Ingreso:
+                <strong>{{ liq.fechaIngreso | date: "dd/MM/yyyy" }}</strong> ·
+                Corte:
+                <strong>{{ liq.fechaCorte | date: "dd/MM/yyyy" }}</strong> ·
+                Antigüedad: <strong>{{ liq.diasAntiguedad }} días</strong>
+              </p>
+
+              <table class="liq">
+                <tr>
+                  <td>Salario base</td>
+                  <td></td>
+                  <td>
+                    {{ liq.salario | currency: "USD" : "symbol" : "1.0-0" }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Auxilio de transporte</td>
+                  <td></td>
+                  <td>
+                    {{
+                      liq.auxilioTransporte
+                        | currency: "USD" : "symbol" : "1.0-0"
+                    }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Cesantías</td>
+                  <td>{{ liq.diasCesantias }} días</td>
+                  <td>
+                    {{ liq.cesantias | currency: "USD" : "symbol" : "1.0-0" }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Intereses de cesantías</td>
+                  <td>12% anual</td>
+                  <td>
+                    {{
+                      liq.interesesCesantias
+                        | currency: "USD" : "symbol" : "1.0-0"
+                    }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Prima de servicios (semestre)</td>
+                  <td>{{ liq.diasPrima }} días</td>
+                  <td>
+                    {{ liq.prima | currency: "USD" : "symbol" : "1.0-0" }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Vacaciones causadas</td>
+                  <td>{{ liq.diasVacaciones }} días hábiles</td>
+                  <td>
+                    {{ liq.vacaciones | currency: "USD" : "symbol" : "1.0-0" }}
+                  </td>
+                </tr>
+                <tr>
+                  <td>Horas extras y recargos (mes)</td>
+                  <td>{{ liq.horasExtrasHoras }} h</td>
+                  <td>
+                    {{
+                      liq.horasExtrasValor
+                        | currency: "USD" : "symbol" : "1.0-0"
+                    }}
+                  </td>
+                </tr>
+                <tr class="total">
+                  <td colspan="2">Total a provisionar</td>
+                  <td>
+                    {{
+                      liq.totalProvisionado
+                        | currency: "USD" : "symbol" : "1.0-0"
+                    }}
+                  </td>
+                </tr>
+              </table>
+            }
+
+            <h4>Horas extras registradas</h4>
+
+            @if (esAdmin) {
+              <div class="form-horas">
+                <input [(ngModel)]="nuevaHora.fecha" type="date" />
+                <select [(ngModel)]="nuevaHora.tipo">
+                  @for (t of tipos; track t.tipo) {
+                    <option [value]="t.tipo">
+                      {{ t.descripcion }} (×{{ t.factor }})
+                    </option>
+                  }
+                </select>
+                <input
+                  [(ngModel)]="nuevaHora.horas"
+                  type="number"
+                  min="0.5"
+                  step="0.5"
+                  placeholder="Horas"
+                />
+                <button class="btn btn-primario" (click)="registrarHora()">
+                  Registrar
+                </button>
+              </div>
+            }
+
+            @if (horas.length === 0) {
+              <p class="sin-horas">Sin horas registradas</p>
+            } @else {
+              <table class="liq">
+                @for (h of horas; track h.id) {
+                  <tr>
+                    <td>{{ h.fecha | date: "dd/MM/yyyy" }}</td>
+                    <td>{{ h.tipo }}</td>
+                    <td>{{ h.horas }} h</td>
+                  </tr>
+                }
+              </table>
+            }
+          </div>
+        </div>
+      }
     </main>
   </div>
 }

@@ -3,20 +3,26 @@ import { RouterOutlet } from '@angular/router';
 import { Empleado, EmpleadoService } from './empleado.services';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from './auth.service';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import {
+  HoraExtra,
+  Liquidacion,
+  NominaService,
+  TipoHora,
+} from './nomina.service';
 
 const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule, CurrencyPipe],
+  imports: [FormsModule, CurrencyPipe, DatePipe],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
 export class AppComponent implements OnInit {
   empleados: Empleado[] = [];
-  nuevo: Empleado = { nombre: '', cargo: '', salario: 0 };
+  nuevo: Empleado = { nombre: '', cargo: '', salario: 0, fechaIngreso: '' };
 
   credenciales = { nombre: '', correo: '' };
   modoRegistro = false;
@@ -24,9 +30,19 @@ export class AppComponent implements OnInit {
   mensaje = '';
   logueado = false;
 
+  errorEmp = '';
+
+  seleccionado: Empleado | null = null;
+  liq: Liquidacion | null = null;
+  horas: HoraExtra[] = [];
+  tipos: TipoHora[] = [];
+  nuevaHora: HoraExtra = { fecha: '', tipo: 'EXTRA_DIURNA', horas: 1 };
+  errorLiq = '';
+
   constructor(
     private service: EmpleadoService,
     private auth: AuthService,
+    private nomina: NominaService,
   ) {}
 
   ngOnInit() {
@@ -63,8 +79,8 @@ export class AppComponent implements OnInit {
   }
 
   get esAdmin(): boolean {
-  return this.auth.esAdmin();
-}
+    return this.auth.esAdmin();
+  }
 
   registrar() {
     this.error = '';
@@ -141,14 +157,76 @@ export class AppComponent implements OnInit {
     this.service.listar().subscribe((data) => (this.empleados = data));
   }
 
+  // guardar() {
+  //   this.service.guardar(this.nuevo).subscribe(() => {
+  //     this.nuevo = { nombre: '', cargo: '', salario: 0 };
+  //     this.cargar();
+  //   });
+  // }
+
+  // eliminar(id: number) {
+  //   this.service.eliminar(id).subscribe(() => this.cargar());
+  // }
+
   guardar() {
-    this.service.guardar(this.nuevo).subscribe(() => {
-      this.nuevo = { nombre: '', cargo: '', salario: 0 };
-      this.cargar();
+    this.errorEmp = '';
+    if (
+      !this.nuevo.nombre.trim() ||
+      !this.nuevo.cargo.trim() ||
+      !this.nuevo.fechaIngreso
+    ) {
+      this.errorEmp = 'Completa nombre, cargo y fecha de ingreso';
+      return;
+    }
+    this.service.guardar(this.nuevo).subscribe({
+      next: () => {
+        this.nuevo = { nombre: '', cargo: '', salario: 0, fechaIngreso: '' };
+        this.cargar();
+      },
+      error: (err) =>
+        (this.errorEmp = err.error?.error ?? 'No se pudo guardar'),
     });
+
   }
 
-  eliminar(id: number) {
+ eliminar(id: number) {
     this.service.eliminar(id).subscribe(() => this.cargar());
+  }
+
+  verLiquidacion(e: Empleado) {
+    this.seleccionado = e;
+    this.liq = null;
+    this.errorLiq = '';
+
+    if (this.tipos.length === 0) {
+      this.nomina.tipos().subscribe((t) => (this.tipos = t));
+    }
+    this.nomina.liquidacion(e.id!).subscribe({
+      next: (l) => (this.liq = l),
+      error: (err) =>
+        (this.errorLiq =
+          err.error?.error ?? 'No se pudo calcular la liquidación'),
+    });
+    this.nomina.horas(e.id!).subscribe((h) => (this.horas = h));
+  }
+
+  cerrarLiquidacion() {
+    this.seleccionado = null;
+    this.liq = null;
+    this.horas = [];
+    this.errorLiq = '';
+  }
+
+  registrarHora() {
+    if (!this.seleccionado) return;
+    this.errorLiq = '';
+    this.nomina.registrarHora(this.seleccionado.id!, this.nuevaHora).subscribe({
+      next: () => {
+        this.nuevaHora = { fecha: '', tipo: 'EXTRA_DIURNA', horas: 1 };
+        this.verLiquidacion(this.seleccionado!);
+      },
+      error: (err) =>
+        (this.errorLiq = err.error?.error ?? 'No se pudo registrar'),
+    });
   }
 }

@@ -368,3 +368,66 @@ tbody tr:last-child td { border-bottom: none; }
   .topbar { padding: 12px 18px; }
   .usuario span { display: none; }
 }
+
+
+
+.formulario {
+  grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
+}
+.acciones { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* Ventana de liquidación */
+.fondo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, .55);
+  backdrop-filter: blur(4px);
+}
+.modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 26px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+  animation: entrar .3s ease;
+}
+.modal-cabecera { display: flex; justify-content: space-between; align-items: start; }
+.modal-cabecera h3 { margin: 0; }
+.modal-cabecera small { color: var(--gris); }
+.corte { color: var(--gris); font-size: 14px; }
+.modal h4 { margin: 24px 0 10px; }
+
+.liq td { padding: 10px 8px; }
+.liq td:last-child { text-align: right; font-weight: 600; }
+.liq td:nth-child(2) { color: var(--gris); font-size: 13px; }
+.liq .total td {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--primario-oscuro);
+  border-top: 2px solid var(--borde);
+}
+
+.form-horas {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr .7fr auto;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.form-horas select {
+  padding: 12px 10px;
+  border: 1.5px solid var(--borde);
+  border-radius: 10px;
+  font-family: inherit;
+}
+.sin-horas { color: var(--gris); font-size: 14px; }
+
+@media (max-width: 800px) {
+  .formulario, .form-horas { grid-template-columns: 1fr; }
+}
